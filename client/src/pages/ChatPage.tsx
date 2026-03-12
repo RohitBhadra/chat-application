@@ -20,7 +20,6 @@ export const ChatPage: React.FC = () => {
   const [chatActive, setChatActive] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Guard: redirect home if navigated directly without state
   useEffect(() => {
     if (!state?.connectionId || !state?.partnerConnectionId) {
       navigate('/', { replace: true });
@@ -30,9 +29,17 @@ export const ChatPage: React.FC = () => {
   const connectionId = state?.connectionId ?? '';
   const partnerConnectionId = state?.partnerConnectionId ?? '';
 
-  const handleMessage = useCallback((text: string, from: string, timestamp: string) => {
-    setMessages((prev) => [...prev, { id: uuidv4(), text, from, timestamp, isSelf: false }]);
-  }, []);
+  const handleMessage = useCallback(
+    (text: string, from: string, timestamp: string) => {
+      const isSelf = from === connectionId;
+      setMessages((prev) => [
+        ...prev,
+        { id: uuidv4(), text, from, timestamp, isSelf },
+      ]);
+    },
+    [connectionId]
+  );
+
 
   const handleChatEnded = useCallback(() => {
     setChatActive(false);
@@ -48,14 +55,21 @@ export const ChatPage: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // const handleSend = () => {
+  //   const text = inputText.trim();
+  //   if (!text || !chatActive) return;
+  //   setMessages((prev) => [
+  //     ...prev,
+  //     { id: uuidv4(), text, from: connectionId, timestamp: new Date().toISOString(), isSelf: true },
+  //   ]);
+  //   sendMessage(text);
+  //   setInputText('');
+  // };
+
   const handleSend = () => {
     const text = inputText.trim();
     if (!text || !chatActive) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: uuidv4(), text, from: connectionId, timestamp: new Date().toISOString(), isSelf: true },
-    ]);
-    sendMessage(text);
+    sendMessage(text);   // only emit, don't append locally
     setInputText('');
   };
 
@@ -71,7 +85,6 @@ export const ChatPage: React.FC = () => {
     }
   };
 
-  // Don't render until state is available
   if (!state?.connectionId) return null;
 
   return (

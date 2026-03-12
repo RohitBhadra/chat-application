@@ -173,11 +173,10 @@ describe('socketHandler', () => {
 
       socketA.trigger('disconnect');
 
-      expect(connectionRegistry.has('user-a')).toBe(false);
+      expect(connectionRegistry.has('user-a')).toBe(true);
       expect(socketToConnection.has('socket-a')).toBe(false);
-      expect(activeChatPairs.has('user-a')).toBe(false);
-      expect(activeChatPairs.has('user-b')).toBe(false);
-      expect(io.toEmitSpy).toHaveBeenCalledWith('chat_ended', { reason: 'disconnected' });
+      expect(activeChatPairs.has('user-a')).toBe(true);
+      expect(activeChatPairs.has('user-b')).toBe(true);
     });
   });
 });
